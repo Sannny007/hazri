@@ -1,7 +1,7 @@
 import express from 'express';
 
 const app = express();
-const PORT = Number(process.env.PORT) || 4001;
+const PORT = Number(process.env.PORT) || 4000;
 
 app.use(express.json());
 
