@@ -1,14 +1,16 @@
-import express from 'express';
+import mongoose from "mongoose";
+import app from "./app";
+import { env } from "./config";
 
-const app = express();
-const PORT = Number(process.env.PORT) || 4000;
+async function main() {
+  await mongoose.connect(env.mongoUri);
+  console.log("MongoDB connected");
+  app.listen(env.port, "0.0.0.0", () => {
+    console.log(`Hazri server running on port ${env.port}`);
+  });
+}
 
-app.use(express.json());
-
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', app: 'hazri' });
-});
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`HAZRI server running on port ${PORT}`);
+main().catch((err) => {
+  console.error("Failed to start:", err);
+  process.exit(1);
 });
