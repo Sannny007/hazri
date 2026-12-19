@@ -32,18 +32,26 @@ export default function LoginScreen({ navigation }: Props) {
     <AuthLayout title="Welcome back" subtitle="Log in to continue">
       <TextField
         label="Email"
+        placeholder="you123@gmail.com"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
       />
-      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry />
+      <TextField
+        label="Password"
+        placeholder="Enter your password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      />
       {error && <Text className="mb-4 text-red-500">{error}</Text>}
       <PrimaryButton title="Log in" onPress={submit} loading={loading} />
       <Pressable onPress={() => navigation.navigate("Register")}>
         <Text className="mt-6 text-center text-ink/60 dark:text-paper/60">
-          New here? <Text className="font-semibold text-brand">Create account</Text>
+          New here?{" "}
+          <Text className="font-semibold text-brand">Create account</Text>
         </Text>
       </Pressable>
     </AuthLayout>

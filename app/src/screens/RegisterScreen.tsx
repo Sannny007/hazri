@@ -31,9 +31,16 @@ export default function RegisterScreen({ navigation }: Props) {
 
   return (
     <AuthLayout title="Create account" subtitle="Takes less than a minute">
-      <TextField label="Name" value={name} onChangeText={setName} autoCapitalize="words" />
+      <TextField
+        label="Name"
+        placeholder="Enter your name"
+        value={name}
+        onChangeText={setName}
+        autoCapitalize="words"
+      />
       <TextField
         label="Email"
+        placeholder="you@123gmail.com"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -41,16 +48,22 @@ export default function RegisterScreen({ navigation }: Props) {
         autoCorrect={false}
       />
       <TextField
-        label="Password (min 8 characters)"
+        label="Password"
+        placeholder="At least 8 characters"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
       />
       {error && <Text className="mb-4 text-red-500">{error}</Text>}
-      <PrimaryButton title="Create account" onPress={submit} loading={loading} />
+      <PrimaryButton
+        title="Create account"
+        onPress={submit}
+        loading={loading}
+      />
       <Pressable onPress={() => navigation.navigate("Login")}>
         <Text className="mt-6 text-center text-ink/60 dark:text-paper/60">
-          Already have an account? <Text className="font-semibold text-brand">Log in</Text>
+          Already have an account?{" "}
+          <Text className="font-semibold text-brand">Log in</Text>
         </Text>
       </Pressable>
     </AuthLayout>
