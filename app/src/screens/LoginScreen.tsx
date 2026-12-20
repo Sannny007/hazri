@@ -20,7 +20,7 @@ export default function LoginScreen({ navigation }: Props) {
     setError(null);
     setLoading(true);
     try {
-      await login(email, password); // on success the navigator switches to Home by itself
+      await login(email, password);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {

@@ -1,8 +1,20 @@
-export type Counts = { present: number; absent: number; holiday: number };
+export type Counts = {
+  present: number;
+  absent: number;
+  halfday: number;
+  holiday: number;
+  leave: number;
+};
 
 export function calcStats(counts: Counts) {
-  const counted = counts.present + counts.absent;
-  const percent = 
-    counted === 0 ? null : Math.round((counts.present / counted) * 1000) / 10;
-  return { ...counts, percent };
+  const classDays = counts.present + counts.absent + counts.halfday;
+  const attended = counts.present + counts.halfday * 0.5;
+  const percent =
+    classDays === 0 ? null : Math.round((attended / classDays) * 1000) / 10;
+  return {
+    ...counts,
+    classDays,
+    marked: classDays + counts.holiday + counts.leave,
+    percent,
+  };
 }

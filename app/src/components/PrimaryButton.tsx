@@ -2,7 +2,11 @@ import { ActivityIndicator, Pressable, Text } from "react-native";
 
 type Props = { title: string; onPress: () => void; loading?: boolean };
 
-export default function PrimaryButton({ title, onPress, loading = false }: Props) {
+export default function PrimaryButton({
+  title,
+  onPress,
+  loading = false,
+}: Props) {
   return (
     <Pressable
       onPress={onPress}

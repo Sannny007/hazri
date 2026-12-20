@@ -1,12 +1,12 @@
 import { Text, View } from "react-native";
-import { Stats } from "../api/attendance";
 import { TARGET_PERCENT } from "../config";
 import { statusColors } from "../lib/colors";
+import { Stats } from "../lib/stats";
 import GlassCard from "./GlassCard";
 import ProgressRing from "./ProgressRing";
 import StatRow from "./StatRow";
 
-type Props = { stats: Stats | null }; // null = still loading
+type Props = { stats: Stats };
 
 export default function AttendanceCard({ stats }: Props) {
   return (
@@ -44,25 +44,25 @@ export default function AttendanceCard({ stats }: Props) {
         }}
       >
         <ProgressRing
-          percent={stats?.percent ?? null}
+          percent={stats.percent}
           target={TARGET_PERCENT}
           size={150}
         />
         <View style={{ flex: 1, gap: 14 }}>
           <StatRow
             label="Present"
-            value={stats?.present}
+            value={stats.present}
             color={statusColors.present}
           />
           <StatRow
             label="Absent"
-            value={stats?.absent}
+            value={stats.absent}
             color={statusColors.absent}
           />
           <StatRow
-            label="Holidays"
-            value={stats?.holiday}
-            color={statusColors.holiday}
+            label="Half day"
+            value={stats.halfday}
+            color={statusColors.halfday}
           />
         </View>
       </View>

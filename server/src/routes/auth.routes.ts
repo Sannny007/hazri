@@ -8,8 +8,8 @@ import { loginSchema, registerSchema } from "../schemas/auth.schema";
 
 const router = Router();
 
-
-const signToken = (userId: string) => jwt.sign({ sub: userId }, env.jwtSecret, { expiresIn: "30d" });
+const signToken = (userId: string) =>
+  jwt.sign({ sub: userId }, env.jwtSecret, { expiresIn: "30d" });
 
 const publicUser = (u: { id: string; name: string; email: string }) => ({
   id: u.id,
@@ -21,7 +21,9 @@ router.post("/register", async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return res.status(400).json({ error: `${issue.path.join(".")}: ${issue.message}` });
+    return res
+      .status(400)
+      .json({ error: `${issue.path.join(".")}: ${issue.message}` });
   }
   const { name, email, password } = parsed.data;
 
@@ -46,8 +48,6 @@ router.post("/login", async (req, res) => {
   }
   res.json({ token: signToken(user.id), user: publicUser(user) });
 });
-
-
 
 router.get("/me", requireAuth, async (_req, res) => {
   const user = await User.findById(res.locals.userId);

@@ -13,12 +13,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurTargetContext } from "./GlassBackdrop";
 import PressableScale from "./PressableScale";
 
-export const TAB_BAR_HEIGHT = 68; // screens add this as bottom padding so nothing hides behind the bar
+export const TAB_BAR_HEIGHT = 68;
 
-// [filled icon when active, outline icon when idle]
 const ICONS = {
   Home: ["home", "home-outline"],
-  Calendar: ["calendar", "calendar-outline"],
   Settings: ["settings", "settings-outline"],
 } as const;
 
@@ -31,7 +29,6 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   const tabWidth = rowWidth / state.routes.length;
   const x = useSharedValue(0);
 
-  // The highlight pill springs to the active tab
   useEffect(() => {
     x.value = withSpring(state.index * tabWidth, {
       damping: 18,
@@ -82,7 +79,6 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
               : "rgba(255,255,255,0.72)",
           }}
         >
-         
           <Animated.View
             style={[
               {

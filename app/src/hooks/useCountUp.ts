@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 export function useCountUp(target: number, duration = 900): number {
   const [value, setValue] = useState(0);

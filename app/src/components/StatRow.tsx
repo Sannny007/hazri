@@ -1,8 +1,10 @@
 import { Text, View } from "react-native";
+import { useCountUp } from "../hooks/useCountUp";
 
-type Props = { label: string; value: number | undefined; color: string };
+type Props = { label: string; value: number; color: string };
 
 export default function StatRow({ label, value, color }: Props) {
+  const shown = Math.round(useCountUp(value, 700));
   return (
     <View style={{ flexDirection: "row", alignItems: "center" }}>
       <View
@@ -17,7 +19,7 @@ export default function StatRow({ label, value, color }: Props) {
         {label}
       </Text>
       <Text className="text-xl font-semibold text-ink dark:text-paper">
-        {value ?? "_"}
+        {shown}
       </Text>
     </View>
   );

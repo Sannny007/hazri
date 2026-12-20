@@ -12,20 +12,14 @@ import PressableScale from "./PressableScale";
 type Props = {
   status: Status;
   selected: boolean;
-  disabled: boolean;
+  size: number;
   onPress: () => void;
 };
 
-export default function StatusOption({
-  status,
-  selected,
-  disabled,
-  onPress,
-}: Props) {
+export default function DayOption({ status, selected, size, onPress }: Props) {
   const meta = STATUS_META[status];
   const dark = useColorScheme().colorScheme === "dark";
   const idleBg = dark ? "rgba(255,255,255,0.08)" : "rgba(29,31,61,0.06)";
-  const contentColor = selected ? "#FFFFFF" : dark ? "#F2EDE3" : "#1D1F3D";
 
   const fill = useAnimatedStyle(() => ({
     backgroundColor: withTiming(selected ? meta.color : idleBg, {
@@ -34,25 +28,32 @@ export default function StatusOption({
   }));
 
   return (
-    <PressableScale
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityLabel={`Mark ${meta.label}`}
-      style={{ flex: 1, opacity: disabled ? 0.7 : 1 }}
-    >
+    <PressableScale onPress={onPress} accessibilityLabel={`Mark ${meta.label}`}>
       <Animated.View
         style={[
           {
+            width: size,
+            height: 92,
+            borderRadius: 24,
             alignItems: "center",
-            gap: 6,
-            paddingVertical: 16,
-            borderRadius: 22,
+            justifyContent: "center",
+            gap: 8,
           },
           fill,
         ]}
       >
-        <Ionicons name={meta.icon} size={26} color={contentColor} />
-        <Text style={{ fontSize: 12, fontWeight: "600", color: contentColor }}>
+        <Ionicons
+          name={meta.icon}
+          size={28}
+          color={selected ? "#FFFFFF" : meta.color}
+        />
+        <Text
+          style={{
+            fontSize: 13,
+            fontWeight: "600",
+            color: selected ? "#FFFFFF" : dark ? "#F2EDE3" : "#1D1F3D",
+          }}
+        >
           {meta.label}
         </Text>
       </Animated.View>

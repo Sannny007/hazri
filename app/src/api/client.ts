@@ -14,8 +14,10 @@ type Options = {
   token?: string | null;
 };
 
-
-export async function apiFetch<T>(path: string, { method = "GET", body, token }: Options = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  { method = "GET", body, token }: Options = {},
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
@@ -31,6 +33,7 @@ export async function apiFetch<T>(path: string, { method = "GET", body, token }:
   }
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error ?? "Something went wrong", res.status);
+  if (!res.ok)
+    throw new ApiError(data.error ?? "Something went wrong", res.status);
   return data as T;
 }

@@ -32,7 +32,6 @@ export default function ProgressRing({
   const radius = (size - STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
 
-  
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.value = withTiming((percent ?? 0) / 100, {
@@ -42,12 +41,11 @@ export default function ProgressRing({
   }, [percent, progress]);
   const ringProps = useAnimatedProps(() => ({
     strokeDashoffset: circumference * (1 - progress.value),
-    strokeOpacity: progress.value > 0.002 ? 1 : 0, 
+    strokeOpacity: progress.value > 0.002 ? 1 : 0,
   }));
 
   const shown = useCountUp(percent ?? 0);
   const textColor = dark ? "#F2EDE3" : "#1D1F3D";
-
 
   const angle = (target / 100) * 2 * Math.PI - Math.PI / 2;
   const innerR = radius - STROKE / 2 - 5;
@@ -75,7 +73,7 @@ export default function ProgressRing({
             <Stop offset="1" stopColor="#FF5C35" />
           </LinearGradient>
         </Defs>
-       
+
         <Circle
           cx={center}
           cy={center}
@@ -84,7 +82,7 @@ export default function ProgressRing({
           strokeWidth={STROKE}
           fill="none"
         />
-        
+
         <G rotation="-90" origin={`${center}, ${center}`}>
           <AnimatedCircle
             cx={center}

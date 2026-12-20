@@ -4,7 +4,7 @@ import Header from "./Header";
 
 type Props = { title: string; subtitle: string; children: ReactNode };
 
-// Shared frame for Login and Register: logo, title, then the form
+
 export default function AuthLayout({ title, subtitle, children }: Props) {
   return (
     <KeyboardAvoidingView

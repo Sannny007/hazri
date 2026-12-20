@@ -5,23 +5,25 @@ import { useColorScheme } from "nativewind";
 
 type Mode = "light" | "dark" | "system";
 
-
-const OPTIONS: { mode: Mode; icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
+const OPTIONS: {
+  mode: Mode;
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+}[] = [
   { mode: "light", icon: "sunny", label: "Light theme" },
   { mode: "dark", icon: "moon", label: "Dark theme" },
   { mode: "system", icon: "phone-portrait-outline", label: "System theme" },
 ];
 
 export default function ThemeToggle() {
-  const { colorScheme, setColorScheme } = useColorScheme(); 
-  const [mode, setMode] = useState<Mode>("system"); 
+  const { colorScheme, setColorScheme } = useColorScheme();
+  const [mode, setMode] = useState<Mode>("system");
 
   const pick = (m: Mode) => {
     setMode(m);
     setColorScheme(m);
   };
 
-  
   const idleColor = colorScheme === "dark" ? "#F2EDE3" : "#1D1F3D";
 
   return (
@@ -37,7 +39,11 @@ export default function ThemeToggle() {
               mode === m ? "bg-brand" : "bg-white dark:bg-white/10"
             }`}
           >
-            <Ionicons name={icon} size={22} color={mode === m ? "#FFFFFF" : idleColor} />
+            <Ionicons
+              name={icon}
+              size={22}
+              color={mode === m ? "#FFFFFF" : idleColor}
+            />
           </Pressable>
         ))}
       </View>

@@ -1,14 +1,12 @@
 import { apiFetch } from "./client";
 
-export type Status = "present" | "absent" | "holiday";
-export type Stats = { present: number; absent: number; holiday: number; percent: number | null };
+export type Status = "present" | "absent" | "halfday" | "holiday" | "leave";
 export type DayRecord = { date: string; status: Status };
-
-export const getStats = (token: string) => apiFetch<Stats>("/attendance/stats", { token });
 
 
 export const getRange = (token: string, from: string, to: string) =>
   apiFetch<{ items: DayRecord[] }>(`/attendance?from=${from}&to=${to}`, { token });
+
 
 export const markDay = (token: string, date: string, status: Status) =>
   apiFetch<DayRecord>(`/attendance/${date}`, { method: "PUT", body: { status }, token });

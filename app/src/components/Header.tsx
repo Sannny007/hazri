@@ -11,8 +11,16 @@ export default function Header({ compact = false }: Props) {
         style={{ width: logo, height: logo, borderRadius: compact ? 12 : 16 }}
       />
       <View>
-        <Text className={`font-bold text-ink dark:text-paper ${compact ? "text-xl" : "text-2xl"}`}>Hazri</Text>
-        {!compact && <Text className="text-sm text-ink/60 dark:text-paper/60">Calm attendance tracking</Text>}
+        <Text
+          className={`font-bold text-ink dark:text-paper ${compact ? "text-xl" : "text-2xl"}`}
+        >
+          Hazri
+        </Text>
+        {!compact && (
+          <Text className="text-sm text-ink/60 dark:text-paper/60">
+            Calm attendance tracking
+          </Text>
+        )}
       </View>
     </View>
   );

@@ -1,8 +1,12 @@
 import { Router } from "express";
 import { calcStats } from "../lib/stats";
 import { requireAuth } from "../middleware/auth";
-import { Attendance, Status } from "../models/Attendance";
-import { dateSchema, markSchema, rangeSchema } from "../schemas/attendance.schema";
+import { Attendance, Status, STATUSES } from "../models/Attendance";
+import {
+  dateSchema,
+  markSchema,
+  rangeSchema,
+} from "../schemas/attendance.schema";
 
 const router = Router();
 router.use(requireAuth);
@@ -19,40 +23,55 @@ router.get("/", async (req, res) => {
     filter.date = { ...(from && { $gte: from }), ...(to && { $lte: to }) };
   }
 
-  const items = await Attendance.find(filter).sort({ date: 1 }).select("date status -_id").lean();
+  const items = await Attendance.find(filter)
+    .sort({ date: 1 })
+    .select("date status -_id")
+    .lean();
   res.json({ items });
 });
 
-
-
 router.get("/stats", async (_req, res) => {
-  const count = (status: Status) => Attendance.countDocuments({ user: res.locals.userId, status });
-  const [present, absent, holiday] = await Promise.all([count("present"), count("absent"), count("holiday")]);
-  res.json(calcStats({ present, absent, holiday }));
+  const count = (status: Status) =>
+    Attendance.countDocuments({ user: res.locals.userId, status });
+  const [present, absent, halfday, holiday, leave] = await Promise.all([
+    count("present"),
+    count("absent"),
+    count("halfday"),
+    count("holiday"),
+    count("leave"),
+  ]);
+  res.json(calcStats({ present, absent, halfday, holiday, leave }));
 });
-
-
 
 router.put("/:date", async (req, res) => {
   const date = dateSchema.safeParse(req.params.date);
-  if (!date.success) return res.status(400).json({ error: `date: ${date.error.issues[0].message}` });
+  if (!date.success)
+    return res
+      .status(400)
+      .json({ error: `date: ${date.error.issues[0].message}` });
 
   const body = markSchema.safeParse(req.body);
-  if (!body.success) return res.status(400).json({ error: "status must be present, absent or holiday" });
+  if (!body.success)
+    return res
+      .status(400)
+      .json({ error: `status must be one of: ${STATUSES.join(", ")}` });
 
   const record = await Attendance.findOneAndUpdate(
     { user: res.locals.userId, date: date.data },
     { status: body.data.status },
-    { upsert: true, returnDocument: "after" }
+    { upsert: true, returnDocument: "after" },
   );
-  if (!record) return res.status(500).json({ error: "Could not save attendance" });
+  if (!record)
+    return res.status(500).json({ error: "Could not save attendance" });
   res.json({ date: record.date, status: record.status });
 });
 
-
 router.delete("/:date", async (req, res) => {
   const date = dateSchema.safeParse(req.params.date);
-  if (!date.success) return res.status(400).json({ error: `date: ${date.error.issues[0].message}` });
+  if (!date.success)
+    return res
+      .status(400)
+      .json({ error: `date: ${date.error.issues[0].message}` });
 
   await Attendance.deleteOne({ user: res.locals.userId, date: date.data });
   res.status(204).end();

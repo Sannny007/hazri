@@ -1,4 +1,4 @@
-import { email, z } from 'zod';
+import { email, z } from "zod";
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(50),
