@@ -1,18 +1,33 @@
-import { Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useColorScheme } from "nativewind";
+import PressableScale from "./PressableScale";
 
-type Props = { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void };
+type Props = {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+};
 
 export default function IconButton({ icon, label, onPress }: Props) {
-  const { colorScheme } = useColorScheme();
+  const dark = useColorScheme().colorScheme === "dark";
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityLabel={label}
-      className="h-11 w-11 items-center justify-center rounded-2xl bg-white dark:bg-white/10"
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: 16,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: dark
+          ? "rgba(255,255,255,0.10)"
+          : "rgba(255,255,255,0.65)",
+        borderWidth: 1,
+        borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.85)",
+      }}
     >
-      <Ionicons name={icon} size={22} color={colorScheme === "dark" ? "#F2EDE3" : "#1D1F3D"} />
-    </Pressable>
+      <Ionicons name={icon} size={22} color={dark ? "#F2EDE3" : "#1D1F3D"} />
+    </PressableScale>
   );
 }

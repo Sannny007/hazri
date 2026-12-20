@@ -1,23 +1,71 @@
 import { Text, View } from "react-native";
 import { Stats } from "../api/attendance";
-import StatCount from "./StatCount";
+import { TARGET_PERCENT } from "../config";
+import { statusColors } from "../lib/colors";
+import GlassCard from "./GlassCard";
+import ProgressRing from "./ProgressRing";
+import StatRow from "./StatRow";
 
-type Props = { stats: Stats | null };
+type Props = { stats: Stats | null }; // null = still loading
 
 export default function AttendanceCard({ stats }: Props) {
-  const percent = stats?.percent;
-
   return (
-    <View className="rounded-3xl bg-white p-6 dark:bg-white/10">
-      <Text className="text-sm text-ink/60 dark:text-paper/60">Attendance</Text>
-      <Text className="mt-1 text-5xl font-bold text-brand">
-        {percent == null ? "--" : percent.toFixed(1)}%
-      </Text>
-      <View className="mt-5 flex-row justify-between">
-        <StatCount label="Present" value={stats?.present} />
-        <StatCount label="Absent" value={stats?.absent} />
-        <StatCount label="Holidays" value={stats?.holiday} />
+    <GlassCard delay={120}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Text className="text-sm text-ink/60 dark:text-paper/60">
+          Attendance
+        </Text>
+        <View
+          style={{
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 12,
+            backgroundColor: "rgba(255,92,53,0.15)",
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "600", color: "#FF5C35" }}>
+            Target {TARGET_PERCENT}%
+          </Text>
+        </View>
       </View>
-    </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          marginTop: 16,
+          gap: 16,
+        }}
+      >
+        <ProgressRing
+          percent={stats?.percent ?? null}
+          target={TARGET_PERCENT}
+          size={150}
+        />
+        <View style={{ flex: 1, gap: 14 }}>
+          <StatRow
+            label="Present"
+            value={stats?.present}
+            color={statusColors.present}
+          />
+          <StatRow
+            label="Absent"
+            value={stats?.absent}
+            color={statusColors.absent}
+          />
+          <StatRow
+            label="Holidays"
+            value={stats?.holiday}
+            color={statusColors.holiday}
+          />
+        </View>
+      </View>
+    </GlassCard>
   );
 }
