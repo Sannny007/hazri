@@ -83,12 +83,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const startSession = async (res: AuthResponse) => {
-    await saveToken(res.token);
-    await saveUser(res.user);
-    setToken(res.token);
-    setUser(res.user);
-    setStatus("signedIn");
-  };
+  if (!res?.token || !res?.user) {
+    throw new Error("Invalid login response from server");
+  }
+
+  await saveToken(res.token);
+  await saveUser(res.user);
+  setToken(res.token);
+  setUser(res.user);
+  setStatus("signedIn");
+};
 
   const login = async (email: string, password: string) =>
     startSession(await loginRequest(email, password));
