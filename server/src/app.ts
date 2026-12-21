@@ -1,9 +1,23 @@
 import express, { NextFunction, Request, Response } from "express";
-import authRoutes from "./routes/auth.routes";
+import { rateLimit } from "express-rate-limit";
 import attendanceRoutes from "./routes/attendance.routes";
+import authRoutes from "./routes/auth.routes";
 
 const app = express();
-app.use(express.json());
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use(express.json()); 
+
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Try again in a few minutes." },
+});
+app.use("/auth/login", authLimiter);
+app.use("/auth/register", authLimiter);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", app: "hazri" });
@@ -11,6 +25,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/auth", authRoutes);
 app.use("/attendance", attendanceRoutes);
+
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   const status = (err as { status?: number }).status;

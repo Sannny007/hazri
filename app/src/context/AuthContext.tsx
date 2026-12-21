@@ -13,9 +13,16 @@ import {
   registerRequest,
   User,
 } from "../api/auth";
-import { clearToken, loadToken, saveToken } from "../storage/token";
+import {
+  clearToken,
+  clearUser,
+  loadToken,
+  loadUser,
+  saveToken,
+  saveUser,
+} from "../storage/token";
 
-type Status = "loading" | "signOut" | "signedIn";
+type Status = "loading" | "signedOut" | "signedIn";
 
 type AuthValue = {
   status: Status;
@@ -33,24 +40,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
 
+  const endSession = async () => {
+    await clearToken();
+    await clearUser();
+    setToken(null);
+    setUser(null);
+    setStatus("signedOut");
+  };
+
   useEffect(() => {
     (async () => {
       const saved = await loadToken();
-      if (!saved) return setStatus("signOut");
-      try {
-        const { user } = await meRequest(saved);
+      if (!saved) return setStatus("signedOut");
+
+      const cached = await loadUser();
+      if (cached) {
+        // Open the app AT ONCE with the saved account, even with no internet. Check the token quietly.
         setToken(saved);
-        setUser(user);
+        setUser(cached);
+        setStatus("signedIn");
+        try {
+          const { user: fresh } = await meRequest(saved);
+          setUser(fresh);
+          await saveUser(fresh);
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) await endSession();
+        }
+        return;
+      }
+
+      try {
+        const { user: fresh } = await meRequest(saved);
+        await saveUser(fresh);
+        setToken(saved);
+        setUser(fresh);
         setStatus("signedIn");
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) await clearToken();
-        setStatus("signOut");
+        setStatus("signedOut");
       }
     })();
   }, []);
 
   const startSession = async (res: AuthResponse) => {
     await saveToken(res.token);
+    await saveUser(res.user);
     setToken(res.token);
     setUser(res.user);
     setStatus("signedIn");
@@ -61,16 +95,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (name: string, email: string, password: string) =>
     startSession(await registerRequest(name, email, password));
 
-  const logout = async () => {
-    await clearToken();
-    setToken(null);
-    setUser(null);
-    setStatus("signOut");
-  };
-
   return (
     <AuthContext.Provider
-      value={{ status, user, token, login, register, logout }}
+      value={{ status, user, token, login, register, logout: endSession }}
     >
       {children}
     </AuthContext.Provider>
@@ -79,6 +106,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside <AuthProvide>");
+  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
 }

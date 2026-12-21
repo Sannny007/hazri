@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, Text, View, ViewToken } from "react-native";
+import { FlatList, FlatListProps, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useColorScheme } from "nativewind";
 import { Status } from "../api/attendance";
@@ -13,6 +13,7 @@ import MonthPage from "./MonthPage";
 import PressableScale from "./PressableScale";
 
 type Month = { year: number; month: number };
+type OnViewable = NonNullable<FlatListProps<Month>["onViewableItemsChanged"]>;
 
 function buildMonths(centerYear: number): Month[] {
   const months: Month[] = [];
@@ -42,12 +43,10 @@ export default function MonthCalendar() {
     ensureYear(shown.year);
   }, [shown.year, ensureYear]);
 
-  const onViewable = useRef(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      const first = viewableItems[0];
-      if (first?.index != null) setIndex(first.index);
-    },
-  ).current;
+  const onViewable = useRef<OnViewable>(({ viewableItems }) => {
+    const first = viewableItems[0];
+    if (first?.index != null) setIndex(first.index);
+  }).current;
   const viewConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
 
   const goTo = (i: number) => {

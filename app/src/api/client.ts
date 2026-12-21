@@ -37,3 +37,7 @@ export async function apiFetch<T>(
     throw new ApiError(data.error ?? "Something went wrong", res.status);
   return data as T;
 }
+
+export const wakeServer = () => {
+  fetch(`${API_URL}/health`).catch(() => {});
+};

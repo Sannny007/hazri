@@ -13,6 +13,8 @@ import { useAttendance } from "../context/AttendanceContext";
 import { useAuth } from "../context/AuthContext";
 import { greeting } from "../lib/greeting";
 import { TabParamList } from "../navigation/types";
+import UpdateBanner from "../components/UpdateBanner";
+
 
 type Props = BottomTabScreenProps<TabParamList, "Home">;
 
@@ -63,7 +65,7 @@ export default function HomeScreen({ navigation }: Props) {
           </Text>
         )}
       </Animated.View>
-
+      <UpdateBanner />
       <AttendanceCard stats={stats} />
       <View style={{ height: 16 }} />
       <MonthCalendar />

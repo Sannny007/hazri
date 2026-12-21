@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import AuthLayout from "../components/AuthLayout";
 import PrimaryButton from "../components/PrimaryButton";
 import TextField from "../components/TextField";
 import { useAuth } from "../context/AuthContext";
 import { RootStackParamList } from "../navigation/types";
+import PressableScale from "../components/PressableScale";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Register">;
 
@@ -60,12 +61,16 @@ export default function RegisterScreen({ navigation }: Props) {
         onPress={submit}
         loading={loading}
       />
-      <Pressable onPress={() => navigation.navigate("Login")}>
-        <Text className="mt-6 text-center text-ink/60 dark:text-paper/60">
+      <PressableScale
+        onPress={() => navigation.navigate("Login")}
+        accessibilityLabel="Log in"
+        style={{ marginTop: 24 }}
+      >
+        <Text className="text-center text-ink/60 dark:text-paper/60">
           Already have an account?{" "}
           <Text className="font-semibold text-brand">Log in</Text>
         </Text>
-      </Pressable>
+      </PressableScale>
     </AuthLayout>
   );
 }

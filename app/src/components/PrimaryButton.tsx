@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text } from "react-native";
+import { ActivityIndicator, Text } from "react-native";
+import PressableScale from "./PressableScale";
 
 type Props = { title: string; onPress: () => void; loading?: boolean };
 
@@ -8,16 +9,26 @@ export default function PrimaryButton({
   loading = false,
 }: Props) {
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={loading}
-      className={`items-center rounded-2xl bg-brand py-4 ${loading ? "opacity-60" : ""}`}
+      accessibilityLabel={title}
+      style={{
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: 20,
+        paddingVertical: 16,
+        backgroundColor: "#FF5C35",
+        opacity: loading ? 0.6 : 1,
+      }}
     >
       {loading ? (
         <ActivityIndicator color="#FFFFFF" />
       ) : (
-        <Text className="text-base font-semibold text-white">{title}</Text>
+        <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "600" }}>
+          {title}
+        </Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }

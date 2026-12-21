@@ -1,5 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AboutCard from "../components/AboutCard";
 import Footer from "../components/Footer";
 import GlassCard from "../components/GlassCard";
 import { TAB_BAR_HEIGHT } from "../components/GlassTabBar";
@@ -45,6 +46,9 @@ export default function SettingsScreen() {
           <ServerStatus />
         </View>
       </GlassCard>
+
+      <View style={{ height: 16 }} />
+      <AboutCard />
 
       <View style={{ marginTop: 24 }}>
         <PrimaryButton title="Log out" onPress={logout} />
