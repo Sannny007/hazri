@@ -1,12 +1,7 @@
-import { Text, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  withTiming,
-} from "react-native-reanimated";
-import { useColorScheme } from "nativewind";
+import { memo } from "react";
+import { Pressable, Text, View } from "react-native";
 import { Status } from "../api/attendance";
 import { STATUS_META } from "../lib/status";
-import PressableScale from "./PressableScale";
 
 type Props = {
   date: string | null;
@@ -14,29 +9,24 @@ type Props = {
   isToday: boolean;
   isFuture: boolean;
   width: number;
+  dark: boolean;
   onPress: (date: string) => void;
 };
 
-export default function DayCell({
+function DayCell({
   date,
   status,
   isToday,
   isFuture,
   width,
+  dark,
   onPress,
 }: Props) {
-  const dark = useColorScheme().colorScheme === "dark";
-  const meta = status ? STATUS_META[status] : null;
-  const idle = dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.45)";
-
-  const fill = useAnimatedStyle(() => ({
-    backgroundColor: withTiming(meta ? `${meta.color}33` : idle, {
-      duration: 250,
-    }),
-  }));
-
   if (!date) return <View style={{ width, height: 54 }} />;
+
+  const meta = status ? STATUS_META[status] : null;
   const day = Number(date.slice(8));
+  const idle = dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.45)";
 
   return (
     <View
@@ -47,46 +37,44 @@ export default function DayCell({
         justifyContent: "center",
       }}
     >
-      <PressableScale
+      <Pressable
         onPress={() => onPress(date)}
         disabled={isFuture}
         accessibilityLabel={`Day ${day}`}
-        style={{ opacity: isFuture ? 0.35 : 1 }}
+        style={({ pressed }) => ({
+          width: width - 6,
+          height: 46,
+          borderRadius: 16,
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: isFuture ? 0.35 : 1,
+          transform: [{ scale: pressed ? 0.9 : 1 }],
+          backgroundColor: meta ? `${meta.color}33` : idle,
+          borderWidth: isToday ? 1.5 : 0,
+          borderColor: "#FF5C35",
+        })}
       >
-        <Animated.View
-          style={[
-            {
-              width: width - 6,
-              height: 46,
-              borderRadius: 16,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: isToday ? 1.5 : 0,
-              borderColor: "#FF5C35",
-            },
-            fill,
-          ]}
+        <Text
+          style={{
+            fontSize: 15,
+            fontWeight: isToday ? "800" : "600",
+            color: dark ? "#F2EDE3" : "#1D1F3D",
+          }}
         >
-          <Text
-            style={{
-              fontSize: 15,
-              fontWeight: isToday ? "800" : "600",
-              color: dark ? "#F2EDE3" : "#1D1F3D",
-            }}
-          >
-            {day}
-          </Text>
-          <View
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: 3,
-              marginTop: 3,
-              backgroundColor: meta ? meta.color : "transparent",
-            }}
-          />
-        </Animated.View>
-      </PressableScale>
+          {day}
+        </Text>
+        <View
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: 3,
+            marginTop: 3,
+            backgroundColor: meta ? meta.color : "transparent",
+          }}
+        />
+      </Pressable>
     </View>
   );
 }
+
+export default memo(DayCell);

@@ -1,9 +1,17 @@
-import { ReactNode, useContext } from "react";
+import { ReactNode } from "react";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { useColorScheme } from "nativewind";
-import { BlurTargetContext } from "./GlassBackdrop";
+
+const SHEEN_DARK = [
+  "rgba(255,255,255,0.13)",
+  "rgba(255,255,255,0.04)",
+] as const;
+const SHEEN_LIGHT = [
+  "rgba(255,255,255,0.82)",
+  "rgba(255,255,255,0.5)",
+] as const;
 
 type Props = {
   children: ReactNode;
@@ -18,7 +26,6 @@ export default function GlassCard({
   padding = 20,
   style,
 }: Props) {
-  const target = useContext(BlurTargetContext);
   const dark = useColorScheme().colorScheme === "dark";
 
   return (
@@ -36,23 +43,13 @@ export default function GlassCard({
         style,
       ]}
     >
-      <BlurView
-        blurTarget={target ?? undefined}
-        blurMethod="dimezisBlurView"
-        intensity={45}
-        tint={dark ? "dark" : "light"}
+      <LinearGradient
+        colors={dark ? SHEEN_DARK : SHEEN_LIGHT}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      <View
-        style={{
-          padding,
-          backgroundColor: dark
-            ? "rgba(255,255,255,0.06)"
-            : "rgba(255,255,255,0.58)",
-        }}
-      >
-        {children}
-      </View>
+      <View style={{ padding }}>{children}</View>
     </Animated.View>
   );
 }

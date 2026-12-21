@@ -15,7 +15,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import { useColorScheme } from "nativewind";
-import { useCountUp } from "../hooks/useCountUp";
+import AnimatedNumber from "./AnimatedNumber";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const STROKE = 14;
@@ -44,9 +44,7 @@ export default function ProgressRing({
     strokeOpacity: progress.value > 0.002 ? 1 : 0,
   }));
 
-  const shown = useCountUp(percent ?? 0);
   const textColor = dark ? "#F2EDE3" : "#1D1F3D";
-
   const angle = (target / 100) * 2 * Math.PI - Math.PI / 2;
   const innerR = radius - STROKE / 2 - 5;
   const outerR = radius + STROKE / 2 + 5;
@@ -109,7 +107,11 @@ export default function ProgressRing({
         <Text
           style={{ fontSize: size * 0.2, fontWeight: "700", color: textColor }}
         >
-          {percent == null ? "--" : shown.toFixed(1)}
+          {percent == null ? (
+            "--"
+          ) : (
+            <AnimatedNumber value={percent} decimals={1} duration={900} />
+          )}
           <Text style={{ fontSize: size * 0.11, color: "#FF5C35" }}>%</Text>
         </Text>
         {size >= 160 && (

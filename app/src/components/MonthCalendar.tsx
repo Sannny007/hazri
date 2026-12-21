@@ -1,15 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  FlatList,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Text,
-  View,
-} from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, Text, View, ViewToken } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { useColorScheme } from "nativewind";
 import { Status } from "../api/attendance";
 import { useAttendance } from "../context/AttendanceContext";
-import { MONTH_NAMES, todayString } from "../lib/date";
+import { isAutoHoliday } from "../lib/autoHoliday";
+import { MONTH_NAMES } from "../lib/date";
 import DaySheet from "./DaySheet";
 import GlassCard from "./GlassCard";
 import IconButton from "./IconButton";
@@ -32,12 +28,13 @@ const CURRENT_INDEX = 12 + NOW.getMonth();
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 export default function MonthCalendar() {
-  const { records, setStatus, ensureYear } = useAttendance();
+  const { records, today, semesterStart, setStatus, ensureYear } =
+    useAttendance();
+  const dark = useColorScheme().colorScheme === "dark";
   const listRef = useRef<FlatList<Month>>(null);
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(CURRENT_INDEX);
   const [selected, setSelected] = useState<string | null>(null);
-  const today = todayString();
   const shown = MONTHS[index];
   const cellWidth = Math.floor(width / 7);
 
@@ -45,19 +42,50 @@ export default function MonthCalendar() {
     ensureYear(shown.year);
   }, [shown.year, ensureYear]);
 
+  const onViewable = useRef(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      const first = viewableItems[0];
+      if (first?.index != null) setIndex(first.index);
+    },
+  ).current;
+  const viewConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
+
   const goTo = (i: number) => {
     if (i < 0 || i >= MONTHS.length) return;
-    setIndex(i);
-    listRef.current?.scrollToIndex({ index: i, animated: true });
+
+    listRef.current?.scrollToIndex({
+      index: i,
+      animated: Math.abs(i - index) <= 1,
+    });
   };
 
-  const onSwipeEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
-  };
+  const renderItem = useCallback(
+    ({ item }: { item: Month }) => (
+      <MonthPage
+        year={item.year}
+        month={item.month}
+        width={width}
+        records={records}
+        today={today}
+        semesterStart={semesterStart}
+        dark={dark}
+        onPick={setSelected}
+      />
+    ),
+    [width, records, today, semesterStart, dark],
+  );
+
+  const marked = selected ? records[selected] : undefined;
+  const auto =
+    selected !== null &&
+    !marked &&
+    isAutoHoliday(selected, semesterStart, today);
+  const current: Status | undefined = marked ?? (auto ? "holiday" : undefined);
 
   const pick = (status: Status | null) => {
     if (!selected) return;
-    setStatus(selected, status);
+    const alreadyHoliday = auto && status === "holiday";
+    if (!alreadyHoliday) setStatus(selected, status);
     setTimeout(() => setSelected(null), 160);
   };
 
@@ -140,6 +168,7 @@ export default function MonthCalendar() {
                 data={MONTHS}
                 extraData={records}
                 keyExtractor={(m) => `${m.year}-${m.month}`}
+                renderItem={renderItem}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
@@ -149,19 +178,11 @@ export default function MonthCalendar() {
                   offset: width * i,
                   index: i,
                 })}
-                windowSize={3}
                 initialNumToRender={1}
-                onMomentumScrollEnd={onSwipeEnd}
-                renderItem={({ item }) => (
-                  <MonthPage
-                    year={item.year}
-                    month={item.month}
-                    width={width}
-                    records={records}
-                    today={today}
-                    onPick={setSelected}
-                  />
-                )}
+                maxToRenderPerBatch={2}
+                windowSize={3}
+                onViewableItemsChanged={onViewable}
+                viewabilityConfig={viewConfig}
               />
             </>
           )}
@@ -170,7 +191,8 @@ export default function MonthCalendar() {
 
       <DaySheet
         date={selected}
-        current={selected ? records[selected] : undefined}
+        current={current}
+        auto={auto}
         onSelect={pick}
         onClose={() => setSelected(null)}
       />

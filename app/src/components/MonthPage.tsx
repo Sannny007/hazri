@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { View } from "react-native";
 import { Status } from "../api/attendance";
+import { isAutoHoliday } from "../lib/autoHoliday";
 import { monthCells } from "../lib/date";
 import DayCell from "./DayCell";
 
@@ -10,15 +11,19 @@ type Props = {
   width: number;
   records: Record<string, Status>;
   today: string;
+  semesterStart: string;
+  dark: boolean;
   onPick: (date: string) => void;
 };
 
-export default function MonthPage({
+function MonthPage({
   year,
   month,
   width,
   records,
   today,
+  semesterStart,
+  dark,
   onPick,
 }: Props) {
   const cells = useMemo(() => monthCells(year, month), [year, month]);
@@ -26,17 +31,29 @@ export default function MonthPage({
 
   return (
     <View style={{ width, flexDirection: "row", flexWrap: "wrap" }}>
-      {cells.map((date, i) => (
-        <DayCell
-          key={i}
-          date={date}
-          status={date ? records[date] : undefined}
-          isToday={date === today}
-          isFuture={date !== null && date > today}
-          width={cellWidth}
-          onPress={onPick}
-        />
-      ))}
+      {cells.map((date, i) => {
+        const marked = date ? records[date] : undefined;
+
+        const auto =
+          date !== null &&
+          !marked &&
+          i % 7 === 6 &&
+          isAutoHoliday(date, semesterStart, today);
+        return (
+          <DayCell
+            key={i}
+            date={date}
+            status={marked ?? (auto ? "holiday" : undefined)}
+            isToday={date === today}
+            isFuture={date !== null && date > today}
+            width={cellWidth}
+            dark={dark}
+            onPress={onPick}
+          />
+        );
+      })}
     </View>
   );
 }
+
+export default memo(MonthPage);

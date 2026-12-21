@@ -27,11 +27,12 @@ import PressableScale from "./PressableScale";
 type Props = {
   date: string | null;
   current: Status | undefined;
+  auto: boolean;
   onSelect: (status: Status | null) => void;
   onClose: () => void;
 };
 
-export default function DaySheet({ date, current, onSelect, onClose }: Props) {
+export default function DaySheet({ date, current, auto, onSelect, onClose }: Props) {
   const dark = useColorScheme().colorScheme === "dark";
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();

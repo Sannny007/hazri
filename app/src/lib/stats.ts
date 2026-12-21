@@ -1,4 +1,5 @@
 import { Status } from "../api/attendance";
+import { countAutoHolidays } from "./autoHoliday";
 
 export type Stats = {
   present: number;
@@ -11,7 +12,11 @@ export type Stats = {
   percent: number | null;
 };
 
-export function calcStats(records: Record<string, Status>): Stats {
+export function calcStats(
+  records: Record<string, Status>,
+  semesterStart: string,
+  today: string,
+): Stats {
   const c: Record<Status, number> = {
     present: 0,
     absent: 0,
@@ -20,7 +25,7 @@ export function calcStats(records: Record<string, Status>): Stats {
     leave: 0,
   };
   for (const status of Object.values(records)) c[status] += 1;
-
+  c.holiday += countAutoHolidays(records, semesterStart, today);
   const classDays = c.present + c.absent + c.halfday;
   const attended = c.present + c.halfday * 0.5;
   const percent =

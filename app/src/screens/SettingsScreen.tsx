@@ -4,6 +4,7 @@ import Footer from "../components/Footer";
 import GlassCard from "../components/GlassCard";
 import { TAB_BAR_HEIGHT } from "../components/GlassTabBar";
 import PrimaryButton from "../components/PrimaryButton";
+import SemesterCard from "../components/SemesterCard";
 import ServerStatus from "../components/ServerStatus";
 import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
@@ -15,6 +16,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         flexGrow: 1,
         paddingHorizontal: 24,
@@ -34,7 +36,10 @@ export default function SettingsScreen() {
       </GlassCard>
 
       <View style={{ height: 16 }} />
-      <GlassCard delay={100}>
+      <SemesterCard />
+
+      <View style={{ height: 16 }} />
+      <GlassCard delay={160}>
         <ThemeToggle />
         <View style={{ marginTop: 16 }}>
           <ServerStatus />

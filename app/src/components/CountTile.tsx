@@ -1,12 +1,11 @@
 import { Text, View } from "react-native";
 import { useColorScheme } from "nativewind";
-import { useCountUp } from "../hooks/useCountUp";
+import AnimatedNumber from "./AnimatedNumber";
 
 type Props = { label: string; value: number; color?: string };
 
 export default function CountTile({ label, value, color }: Props) {
   const dark = useColorScheme().colorScheme === "dark";
-  const shown = Math.round(useCountUp(value, 700));
 
   return (
     <View
@@ -32,9 +31,10 @@ export default function CountTile({ label, value, color }: Props) {
         )}
         <Text className="text-xs text-ink/60 dark:text-paper/60">{label}</Text>
       </View>
-      <Text className="mt-1 text-2xl font-bold text-ink dark:text-paper">
-        {shown}
-      </Text>
+      <AnimatedNumber
+        value={value}
+        className="mt-1 text-2xl font-bold text-ink dark:text-paper"
+      />
     </View>
   );
 }

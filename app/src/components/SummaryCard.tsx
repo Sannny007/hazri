@@ -1,13 +1,12 @@
 import { Text, View } from "react-native";
 import { useAttendance } from "../context/AttendanceContext";
-import { useCountUp } from "../hooks/useCountUp";
 import { statusColors } from "../lib/colors";
+import AnimatedNumber from "./AnimatedNumber";
 import CountTile from "./CountTile";
 import GlassCard from "./GlassCard";
 
 export default function SummaryCard() {
   const { stats } = useAttendance();
-  const classDays = Math.round(useCountUp(stats.classDays, 800));
 
   return (
     <GlassCard delay={360}>
@@ -23,13 +22,22 @@ export default function SummaryCard() {
           marginTop: 6,
         }}
       >
-        <Text className="text-5xl font-bold text-brand">{classDays}</Text>
+        <AnimatedNumber
+          value={stats.classDays}
+          duration={800}
+          className="text-5xl font-bold text-brand"
+        />
         <Text className="text-base text-ink/70 dark:text-paper/70">
           class days held
         </Text>
       </View>
-      <Text className="mb-4 mt-1 text-xs text-ink/50 dark:text-paper/50">
-        Present + absent + half day. Holidays and leave are not counted.
+
+      <Text className="mt-1 text-xs text-ink/50 dark:text-paper/50">
+        {stats.present} present + {stats.absent} absent + {stats.halfday} half
+        day
+      </Text>
+      <Text className="mb-4 text-xs text-ink/50 dark:text-paper/50">
+        Holidays and leave are not counted.
       </Text>
 
       <View

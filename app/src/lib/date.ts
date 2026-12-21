@@ -33,13 +33,18 @@ export function parseDate(s: string): Date {
   return new Date(y, m - 1, d);
 }
 
+export function isValidDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  return todayString(parseDate(s)) === s;
+}
+
 export function longDayLabel(date: string): string {
   const d = parseDate(date);
   return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`;
 }
 
 export function monthCells(year: number, month: number): (string | null)[] {
-  const lead = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7;
   const days = new Date(year, month + 1, 0).getDate();
   const cells: (string | null)[] = Array(lead).fill(null);
   for (let d = 1; d <= days; d++)
