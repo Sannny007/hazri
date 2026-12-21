@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import { rateLimit } from "express-rate-limit";
-import attendanceRoutes from "./routes/attendance.routes";
-import authRoutes from "./routes/auth.routes";
+import attendanceRoutes from "./routes/attendance.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 app.disable("x-powered-by");

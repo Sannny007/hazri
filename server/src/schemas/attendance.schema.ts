@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STATUSES } from "../models/Attendance";
+import { STATUSES } from "../models/Attendance.js";
 
 export const dateSchema = z
   .string()

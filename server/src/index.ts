@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import app from "./app";
-import { env } from "./config";
+import app from "./app.js";
+import { env } from "./config.js";
 
 async function main() {
   await mongoose.connect(env.mongoUri);

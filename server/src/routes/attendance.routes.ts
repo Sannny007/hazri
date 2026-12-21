@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { calcStats } from "../lib/stats";
-import { requireAuth } from "../middleware/auth";
-import { Attendance, Status, STATUSES } from "../models/Attendance";
+import { calcStats } from "../lib/stats.js";
+import { requireAuth } from "../middleware/auth.js";
+import { Attendance, Status, STATUSES } from "../models/Attendance.js";
 import {
   dateSchema,
   markSchema,
   rangeSchema,
-} from "../schemas/attendance.schema";
+} from "../schemas/attendance.schema.js";
 
 const router = Router();
 router.use(requireAuth);
