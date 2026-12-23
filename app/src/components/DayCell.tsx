@@ -27,6 +27,7 @@ function DayCell({
   const meta = status ? STATUS_META[status] : null;
   const day = Number(date.slice(8));
   const idle = dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.45)";
+  const numberColor = isToday ? "#FF5C35" : dark ? "#F2EDE3" : "#1D1F3D";
 
   return (
     <View
@@ -47,10 +48,14 @@ function DayCell({
           borderRadius: 16,
           alignItems: "center",
           justifyContent: "center",
-          opacity: isFuture ? 0.35 : 1,
+          opacity: isFuture ? 0.28 : 1,
           transform: [{ scale: pressed ? 0.9 : 1 }],
-          backgroundColor: meta ? `${meta.color}33` : idle,
-          borderWidth: isToday ? 1.5 : 0,
+          backgroundColor: isFuture
+            ? "transparent"
+            : meta
+              ? `${meta.color}33`
+              : idle,
+          borderWidth: isToday ? 2 : 0,
           borderColor: "#FF5C35",
         })}
       >
@@ -58,7 +63,7 @@ function DayCell({
           style={{
             fontSize: 15,
             fontWeight: isToday ? "800" : "600",
-            color: dark ? "#F2EDE3" : "#1D1F3D",
+            color: numberColor,
           }}
         >
           {day}
