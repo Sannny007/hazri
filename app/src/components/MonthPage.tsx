@@ -12,6 +12,7 @@ type Props = {
   records: Record<string, Status>;
   today: string;
   semesterStart: string;
+  autoUntil: string;
   dark: boolean;
   onPick: (date: string) => void;
 };
@@ -23,6 +24,7 @@ function MonthPage({
   records,
   today,
   semesterStart,
+  autoUntil,
   dark,
   onPick,
 }: Props) {
@@ -33,12 +35,11 @@ function MonthPage({
     <View style={{ width, flexDirection: "row", flexWrap: "wrap" }}>
       {cells.map((date, i) => {
         const marked = date ? records[date] : undefined;
-
         const auto =
           date !== null &&
           !marked &&
           i % 7 === 6 &&
-          isAutoHoliday(date, semesterStart, today);
+          isAutoHoliday(date, semesterStart, autoUntil);
         return (
           <DayCell
             key={i}

@@ -1,14 +1,13 @@
 import { Text, View } from "react-native";
-import { TARGET_PERCENT } from "../config";
+import { useAttendance } from "../context/AttendanceContext";
 import { statusColors } from "../lib/colors";
-import { Stats } from "../lib/stats";
 import GlassCard from "./GlassCard";
 import ProgressRing from "./ProgressRing";
 import StatRow from "./StatRow";
 
-type Props = { stats: Stats };
+export default function AttendanceCard() {
+  const { stats, target } = useAttendance();
 
-export default function AttendanceCard({ stats }: Props) {
   return (
     <GlassCard delay={120}>
       <View
@@ -30,7 +29,7 @@ export default function AttendanceCard({ stats }: Props) {
           }}
         >
           <Text style={{ fontSize: 12, fontWeight: "600", color: "#FF5C35" }}>
-            Target {TARGET_PERCENT}%
+            Target {target}%
           </Text>
         </View>
       </View>
@@ -43,11 +42,7 @@ export default function AttendanceCard({ stats }: Props) {
           gap: 16,
         }}
       >
-        <ProgressRing
-          percent={stats.percent}
-          target={TARGET_PERCENT}
-          size={150}
-        />
+        <ProgressRing percent={stats.percent} target={target} size={150} />
         <View style={{ flex: 1, gap: 14 }}>
           <StatRow
             label="Present"

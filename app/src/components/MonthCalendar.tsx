@@ -29,7 +29,7 @@ const CURRENT_INDEX = 12 + NOW.getMonth();
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 export default function MonthCalendar() {
-  const { records, today, semesterStart, setStatus, ensureYear } =
+  const { records, today, semesterStart, autoUntil, setStatus, ensureYear } =
     useAttendance();
   const dark = useColorScheme().colorScheme === "dark";
   const listRef = useRef<FlatList<Month>>(null);
@@ -67,18 +67,19 @@ export default function MonthCalendar() {
         records={records}
         today={today}
         semesterStart={semesterStart}
+        autoUntil={autoUntil}
         dark={dark}
         onPick={setSelected}
       />
     ),
-    [width, records, today, semesterStart, dark],
+    [width, records, today, semesterStart, autoUntil, dark],
   );
 
   const marked = selected ? records[selected] : undefined;
   const auto =
     selected !== null &&
     !marked &&
-    isAutoHoliday(selected, semesterStart, today);
+    isAutoHoliday(selected, semesterStart, autoUntil);
   const current: Status | undefined = marked ?? (auto ? "holiday" : undefined);
 
   const pick = (status: Status | null) => {

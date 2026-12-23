@@ -8,20 +8,21 @@ import Footer from "../components/Footer";
 import { TAB_BAR_HEIGHT } from "../components/GlassTabBar";
 import Header from "../components/Header";
 import MonthCalendar from "../components/MonthCalendar";
+import PlannerCard from "../components/PlannerCard";
+import SemesterEndedCard from "../components/SemesterEndedCard";
 import SummaryCard from "../components/SummaryCard";
+import UpdateBanner from "../components/UpdateBanner";
 import { useAttendance } from "../context/AttendanceContext";
 import { useAuth } from "../context/AuthContext";
 import { greeting } from "../lib/greeting";
 import { TabParamList } from "../navigation/types";
-import UpdateBanner from "../components/UpdateBanner";
-
 
 type Props = BottomTabScreenProps<TabParamList, "Home">;
 
 export default function HomeScreen({ navigation }: Props) {
   const { user } = useAuth();
-  const { stats, pendingCount } = useAttendance();
-  const insets = useSafeAreaInsets();
+  const { pendingCount } = useAttendance();
+  const insets = useSafeAreaInsets(); 
   const firstName = user?.name.split(" ")[0] ?? "";
 
   return (
@@ -65,8 +66,12 @@ export default function HomeScreen({ navigation }: Props) {
           </Text>
         )}
       </Animated.View>
+
       <UpdateBanner />
-      <AttendanceCard stats={stats} />
+      <SemesterEndedCard />
+      <AttendanceCard />
+      <View style={{ height: 16 }} />
+      <PlannerCard />
       <View style={{ height: 16 }} />
       <MonthCalendar />
       <View style={{ height: 16 }} />

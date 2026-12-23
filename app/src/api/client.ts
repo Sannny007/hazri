@@ -41,3 +41,13 @@ export async function apiFetch<T>(
 export const wakeServer = () => {
   fetch(`${API_URL}/health`).catch(() => {});
 };
+
+export async function getServerTime(): Promise<Date | null> {
+  try {
+    const res = await fetch(`${API_URL}/health`);
+    const header = res.headers.get("date");
+    return header ? new Date(header) : null;
+  } catch {
+    return null;
+  }
+}

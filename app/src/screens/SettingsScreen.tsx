@@ -4,7 +4,9 @@ import AboutCard from "../components/AboutCard";
 import Footer from "../components/Footer";
 import GlassCard from "../components/GlassCard";
 import { TAB_BAR_HEIGHT } from "../components/GlassTabBar";
+import PastSemestersCard from "../components/PastSemestersCard";
 import PrimaryButton from "../components/PrimaryButton";
+import ReminderCard from "../components/ReminderCard";
 import SemesterCard from "../components/SemesterCard";
 import ServerStatus from "../components/ServerStatus";
 import ThemeToggle from "../components/ThemeToggle";
@@ -40,12 +42,19 @@ export default function SettingsScreen() {
       <SemesterCard />
 
       <View style={{ height: 16 }} />
+      <ReminderCard />
+
+      <View style={{ height: 16 }} />
       <GlassCard delay={160}>
         <ThemeToggle />
         <View style={{ marginTop: 16 }}>
           <ServerStatus />
         </View>
       </GlassCard>
+
+      <View style={{ marginTop: 16 }}>
+        <PastSemestersCard />
+      </View>
 
       <View style={{ height: 16 }} />
       <AboutCard />

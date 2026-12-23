@@ -52,3 +52,9 @@ export function monthCells(year: number, month: number): (string | null)[] {
   while (cells.length < 42) cells.push(null);
   return cells;
 }
+
+
+export function addDays(date: string, n: number): string {
+  const d = parseDate(date);
+  return todayString(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+}

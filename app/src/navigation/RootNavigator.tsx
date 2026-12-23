@@ -11,6 +11,7 @@ import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 import { RootStackParamList, TabParamList } from "./types";
+import ReminderSync from "../components/ReminderSync";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -29,6 +30,7 @@ export default function RootNavigator() {
     <NavigationContainer>
       {status === "signedIn" ? (
         <AttendanceProvider>
+          <ReminderSync />
           <GlassBackdrop>
             <Tab.Navigator
               tabBar={(props) => <GlassTabBar {...props} />}
