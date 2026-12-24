@@ -1,19 +1,29 @@
+import { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AboutCard from "../components/AboutCard";
+import AccountCard from "../components/AccountCard";
+import DeveloperCard from "../components/DeveloperCard";
 import Footer from "../components/Footer";
 import GlassCard from "../components/GlassCard";
 import { TAB_BAR_HEIGHT } from "../components/GlassTabBar";
 import PastSemestersCard from "../components/PastSemestersCard";
-import PrimaryButton from "../components/PrimaryButton";
 import ReminderCard from "../components/ReminderCard";
 import SemesterCard from "../components/SemesterCard";
-import ServerStatus from "../components/ServerStatus";
 import ThemeToggle from "../components/ThemeToggle";
-import { useAuth } from "../context/AuthContext";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ marginTop: 24 }}>
+      <Text className="mb-2 ml-1 text-xs font-semibold uppercase tracking-wider text-ink/50 dark:text-paper/50">
+        {title}
+      </Text>
+      <View style={{ gap: 16 }}>{children}</View>
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
-  const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
 
   return (
@@ -27,41 +37,33 @@ export default function SettingsScreen() {
         paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 28,
       }}
     >
-      <Text className="mb-5 text-3xl font-bold text-ink dark:text-paper">
+      <Text className="text-3xl font-bold text-ink dark:text-paper">
         Settings
       </Text>
 
-      <GlassCard delay={0}>
-        <Text className="text-lg font-semibold text-ink dark:text-paper">
-          {user?.name}
-        </Text>
-        <Text className="text-ink/60 dark:text-paper/60">{user?.email}</Text>
-      </GlassCard>
+      <Section title="Account">
+        <AccountCard />
+      </Section>
 
-      <View style={{ height: 16 }} />
-      <SemesterCard />
-
-      <View style={{ height: 16 }} />
-      <ReminderCard />
-
-      <View style={{ height: 16 }} />
-      <GlassCard delay={160}>
-        <ThemeToggle />
-        <View style={{ marginTop: 16 }}>
-          <ServerStatus />
-        </View>
-      </GlassCard>
-
-      <View style={{ marginTop: 16 }}>
+      <Section title="Attendance">
+        <SemesterCard />
         <PastSemestersCard />
-      </View>
+      </Section>
 
-      <View style={{ height: 16 }} />
-      <AboutCard />
+      <Section title="Reminders">
+        <ReminderCard />
+      </Section>
 
-      <View style={{ marginTop: 24 }}>
-        <PrimaryButton title="Log out" onPress={logout} />
-      </View>
+      <Section title="Appearance">
+        <GlassCard delay={0}>
+          <ThemeToggle />
+        </GlassCard>
+      </Section>
+
+      <Section title="About">
+        <AboutCard />
+        <DeveloperCard />
+      </Section>
 
       <Footer />
     </ScrollView>

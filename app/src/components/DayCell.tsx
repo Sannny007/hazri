@@ -26,8 +26,10 @@ function DayCell({
 
   const meta = status ? STATUS_META[status] : null;
   const day = Number(date.slice(8));
-  const idle = dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.45)";
-  const numberColor = isToday ? "#FF5C35" : dark ? "#F2EDE3" : "#1D1F3D";
+  const ink = dark ? "242,237,227" : "29,31,61";
+  const numberColor = isToday
+    ? "#FFFFFF"
+    : `rgba(${ink},${isFuture ? 0.28 : 0.92})`;
 
   return (
     <View
@@ -43,20 +45,17 @@ function DayCell({
         disabled={isFuture}
         accessibilityLabel={`Day ${day}`}
         style={({ pressed }) => ({
-          width: width - 6,
-          height: 46,
-          borderRadius: 16,
+          width: 38,
+          height: 38,
+          borderRadius: 19,
           alignItems: "center",
           justifyContent: "center",
-          opacity: isFuture ? 0.28 : 1,
-          transform: [{ scale: pressed ? 0.9 : 1 }],
-          backgroundColor: isFuture
-            ? "transparent"
-            : meta
-              ? `${meta.color}33`
-              : idle,
-          borderWidth: isToday ? 2 : 0,
-          borderColor: "#FF5C35",
+          transform: [{ scale: pressed ? 0.88 : 1 }],
+          backgroundColor: isToday
+            ? "#FF5C35"
+            : pressed
+              ? `rgba(${ink},0.1)`
+              : "transparent",
         })}
       >
         <Text
@@ -68,16 +67,16 @@ function DayCell({
         >
           {day}
         </Text>
-        <View
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: 3,
-            marginTop: 3,
-            backgroundColor: meta ? meta.color : "transparent",
-          }}
-        />
       </Pressable>
+      <View
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: 3,
+          marginTop: 3,
+          backgroundColor: meta && !isFuture ? meta.color : "transparent",
+        }}
+      />
     </View>
   );
 }

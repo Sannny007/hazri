@@ -1,63 +1,103 @@
-import { Text, View } from "react-native";
-import { useColorScheme } from "nativewind";
-import { APP_VERSION } from "../config";
+import { useState } from "react";
+import { Image, Linking, Text, View } from "react-native";
+import { APP_VERSION, REPO_URL } from "../config";
+import {
+  HOW_SECTIONS,
+  LICENSE_SECTIONS,
+  PRIVACY_SECTIONS,
+  Section,
+} from "../lib/legal";
 import GlassCard from "./GlassCard";
+import InfoRow from "./InfoRow";
+import InfoSheet from "./InfoSheet";
 
-function Chip({ text }: { text: string }) {
-  const dark = useColorScheme().colorScheme === "dark";
-  return (
-    <View
-      style={{
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 12,
-        backgroundColor: dark
-          ? "rgba(255,255,255,0.08)"
-          : "rgba(29,31,61,0.06)",
-      }}
-    >
-      <Text className="text-xs font-semibold text-ink/70 dark:text-paper/70">
-        {text}
-      </Text>
-    </View>
-  );
-}
+type Key = "how" | "privacy" | "license";
+const SHEETS: Record<Key, { title: string; sections: Section[] }> = {
+  how: { title: "How Hazri works", sections: HOW_SECTIONS },
+  privacy: { title: "Privacy", sections: PRIVACY_SECTIONS },
+  license: { title: "MIT License", sections: LICENSE_SECTIONS },
+};
 
 export default function AboutCard() {
+  const [key, setKey] = useState<Key>("how");
+  const [open, setOpen] = useState(false);
+  const show = (k: Key) => {
+    setKey(k);
+    setOpen(true);
+  };
+
   return (
-    <GlassCard delay={240}>
-      <Text className="text-lg font-semibold text-ink dark:text-paper">
-        About Hazri
-      </Text>
-      <Text className="mt-2 text-sm leading-5 text-ink/70 dark:text-paper/70">
-        Hazri is a calm attendance tracker for college students. Mark each day,
-        watch your percentage, and stay above your target without stress.
-      </Text>
-      <Text className="mt-2 text-sm leading-5 text-ink/70 dark:text-paper/70">
-        No ads. No tracking. Your attendance is saved on your phone and backed
-        up to your own account.
-      </Text>
+    <>
+      <GlassCard delay={0}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Image
+            source={require("../../assets/icon.png")}
+            style={{ width: 64, height: 64, borderRadius: 18 }}
+          />
+          <View style={{ marginLeft: 14, flex: 1 }}>
+            <Text className="text-xl font-bold text-ink dark:text-paper">
+              Hazri
+            </Text>
+            <Text className="text-sm text-ink/60 dark:text-paper/60">
+              Calm attendance tracking
+            </Text>
+            <Text className="mt-0.5 text-xs text-ink/50 dark:text-paper/50">
+              Version {APP_VERSION}
+            </Text>
+          </View>
+        </View>
 
-      <View
-        style={{
-          height: 1,
-          marginVertical: 16,
-          backgroundColor: "rgba(128,128,128,0.25)",
-        }}
+        <Text className="mt-4 text-sm leading-5 text-ink/70 dark:text-paper/70">
+          Mark each day, watch your percentage and plan your leaves, without
+          stress. No ads and no tracking.
+        </Text>
+
+        <View
+          style={{
+            height: 1,
+            marginVertical: 12,
+            backgroundColor: "rgba(128,128,128,0.25)",
+          }}
+        />
+
+        <InfoRow
+          icon="help-circle-outline"
+          title="How Hazri works"
+          subtitle="Percentage, half days, planner"
+          onPress={() => show("how")}
+        />
+        <InfoRow
+          icon="shield-checkmark-outline"
+          title="Privacy"
+          subtitle="What is stored, and where"
+          onPress={() => show("privacy")}
+        />
+        <InfoRow
+          icon="document-text-outline"
+          title="MIT License"
+          subtitle="Free and open source"
+          onPress={() => show("license")}
+        />
+        <InfoRow
+          icon="logo-github"
+          title="Source code"
+          subtitle="github.com/Sannny007/hazri"
+          onPress={() => Linking.openURL(REPO_URL)}
+        />
+        <InfoRow
+          icon="bug-outline"
+          title="Report a problem"
+          subtitle="Open an issue on GitHub"
+          onPress={() => Linking.openURL(`${REPO_URL}/issues`)}
+        />
+      </GlassCard>
+
+      <InfoSheet
+        open={open}
+        title={SHEETS[key].title}
+        sections={SHEETS[key].sections}
+        onClose={() => setOpen(false)}
       />
-
-      <Text className="text-lg font-semibold text-ink dark:text-paper">
-        About the developer
-      </Text>
-      <Text className="mt-2 text-sm leading-5 text-ink/70 dark:text-paper/70">
-        Hi, I'm Sanny Kumar Sharma, a student developer learning and building
-        full-stack and AI projects. Hazri is one of them.
-      </Text>
-
-      <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
-        <Chip text={`Version ${APP_VERSION}`} />
-        <Chip text="MIT License" />
-      </View>
-    </GlassCard>
+    </>
   );
 }

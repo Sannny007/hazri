@@ -16,13 +16,14 @@ import { useAttendance } from "../context/AttendanceContext";
 import { useAuth } from "../context/AuthContext";
 import { greeting } from "../lib/greeting";
 import { TabParamList } from "../navigation/types";
+import WeekCard from "../components/WeekCard";
 
 type Props = BottomTabScreenProps<TabParamList, "Home">;
 
 export default function HomeScreen({ navigation }: Props) {
   const { user } = useAuth();
   const { pendingCount } = useAttendance();
-  const insets = useSafeAreaInsets(); 
+  const insets = useSafeAreaInsets();
   const firstName = user?.name.split(" ")[0] ?? "";
 
   return (
@@ -70,6 +71,9 @@ export default function HomeScreen({ navigation }: Props) {
       <UpdateBanner />
       <SemesterEndedCard />
       <AttendanceCard />
+      <View style={{ height: 16 }} />
+      <WeekCard />
+      <View style={{ height: 16 }} />
       <View style={{ height: 16 }} />
       <PlannerCard />
       <View style={{ height: 16 }} />

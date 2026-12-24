@@ -13,3 +13,6 @@ export const loginRequest = (email: string, password: string) =>
   apiFetch<AuthResponse>('/auth/login', { method: "POST", body: { email, password } });
 
 export const meRequest = (token: string) => apiFetch<{ user: User }>('/auth/me', { token });
+
+export const deleteAccountRequest = (token: string) =>
+  apiFetch<Record<string, never>>("/auth/me", { method: "DELETE", token });

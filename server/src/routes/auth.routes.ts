@@ -5,6 +5,7 @@ import { env } from "../config.js";
 import { requireAuth } from "../middleware/auth.js";
 import { User } from "../models/User.js";
 import { loginSchema, registerSchema } from "../schemas/auth.schema.js";
+import { Attendance } from "../models/Attendance.js";
 
 const router = Router();
 
@@ -53,6 +54,12 @@ router.get("/me", requireAuth, async (_req, res) => {
   const user = await User.findById(res.locals.userId);
   if (!user) return res.status(404).json({ error: "User not found" });
   res.json({ user: publicUser(user) });
+});
+
+router.delete("/me", requireAuth, async (_req, res) => {
+  await Attendance.deleteMany({ user: res.locals.userId });
+  await User.deleteOne({ _id: res.locals.userId });
+  res.status(204).end();
 });
 
 export default router;

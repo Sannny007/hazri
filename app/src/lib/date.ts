@@ -58,3 +58,9 @@ export function addDays(date: string, n: number): string {
   const d = parseDate(date);
   return todayString(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 }
+
+
+export function startOfWeek(date: string): string {
+  const back = (parseDate(date).getDay() + 6) % 7; // Monday = 0
+  return addDays(date, -back);
+}

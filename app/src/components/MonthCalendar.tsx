@@ -11,6 +11,7 @@ import GlassCard from "./GlassCard";
 import IconButton from "./IconButton";
 import MonthPage from "./MonthPage";
 import PressableScale from "./PressableScale";
+import CalendarLegend from "./CalendarLegend"; 
 
 type Month = { year: number; month: number };
 type OnViewable = NonNullable<FlatListProps<Month>["onViewableItemsChanged"]>;
@@ -86,7 +87,7 @@ export default function MonthCalendar() {
     if (!selected) return;
     const alreadyHoliday = auto && status === "holiday";
     if (!alreadyHoliday) setStatus(selected, status);
-    setTimeout(() => setSelected(null), 160);
+    setTimeout(() => setSelected(null), 90);
   };
 
   return (
@@ -184,6 +185,7 @@ export default function MonthCalendar() {
                 onViewableItemsChanged={onViewable}
                 viewabilityConfig={viewConfig}
               />
+              <CalendarLegend />
             </>
           )}
         </View>

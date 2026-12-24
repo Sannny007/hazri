@@ -23,7 +23,7 @@ export default function DayOption({ status, selected, size, onPress }: Props) {
 
   const fill = useAnimatedStyle(() => ({
     backgroundColor: withTiming(selected ? meta.color : idleBg, {
-      duration: 260,
+      duration: 140,
     }),
   }));
 
