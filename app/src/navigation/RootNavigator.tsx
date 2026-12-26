@@ -12,6 +12,8 @@ import RegisterScreen from "../screens/RegisterScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 import { RootStackParamList, TabParamList } from "./types";
 import ReminderSync from "../components/ReminderSync";
+import ForgotPasswordScreen from "../screens/ForgotPasswordScreen";
+import VerifyEmailScreen from "../screens/VerifyEmailScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -48,6 +50,8 @@ export default function RootNavigator() {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Login" component={LoginScreen} />
           <Stack.Screen name="Register" component={RegisterScreen} />
+          <Stack.Screen name="Verify" component={VerifyEmailScreen} />
+          <Stack.Screen name="Forgot" component={ForgotPasswordScreen} />
         </Stack.Navigator>
       )}
     </NavigationContainer>

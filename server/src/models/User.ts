@@ -10,7 +10,10 @@ const userSchema = new Schema(
       lowercase: true,
       trim: true,
     },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String },
+    emailVerified: { type: Boolean },
+    googleId: { type: String, unique: true, sparse: true },
+    avatar: { type: String },
   },
   { timestamps: true },
 );

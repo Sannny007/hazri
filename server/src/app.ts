@@ -6,8 +6,8 @@ import authRoutes from "./routes/auth.routes.js";
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
-app.use(express.json()); 
-
+app.use(express.json());
+app.use(express.json({ limit: "200kb" }));
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -16,8 +16,17 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Too many attempts. Try again in a few minutes." },
 });
-app.use("/auth/login", authLimiter);
-app.use("/auth/register", authLimiter);
+for (const path of [
+  "/auth/login",
+  "/auth/register",
+  "/auth/verify-email",
+  "/auth/resend-code",
+  "/auth/forgot-password",
+  "/auth/reset-password",
+  "/auth/google",
+]) {
+  app.use(path, authLimiter);
+}
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", app: "hazri" });
@@ -25,7 +34,6 @@ app.get("/health", (_req, res) => {
 
 app.use("/auth", authRoutes);
 app.use("/attendance", attendanceRoutes);
-
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   const status = (err as { status?: number }).status;

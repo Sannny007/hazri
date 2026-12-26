@@ -2,7 +2,11 @@ import { useState } from "react";
 import { Switch, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useAttendance } from "../context/AttendanceContext";
-import { askPermission, sendTestReminder } from "../lib/reminders";
+import {
+  askPermission,
+  plannedCount,
+  sendTestReminder,
+} from "../lib/reminders";
 import GlassCard from "./GlassCard";
 import PrimaryButton from "./PrimaryButton";
 import Stepper from "./Stepper";
@@ -16,28 +20,46 @@ export default function ReminderCard() {
     null,
   );
 
+  const showError = (e: unknown) =>
+    setMessage({
+      text: `Error: ${e instanceof Error ? e.message : String(e)}`,
+      ok: false,
+    });
+
   const toggle = async (on: boolean) => {
-    if (on && !(await askPermission())) {
-      setMessage({
-        text: "Notifications are blocked. Allow them in your phone's Settings, under Apps, Hazri.",
-        ok: false,
-      });
-      return;
+    try {
+      if (on && !(await askPermission())) {
+        setMessage({
+          text: "Notifications are blocked. Allow them in your phone's Settings, under Apps, Hazri.",
+          ok: false,
+        });
+        return;
+      }
+      setMessage(null);
+      setReminder({ ...reminder, enabled: on });
+    } catch (e) {
+      showError(e);
     }
-    setMessage(null);
-    setReminder({ ...reminder, enabled: on });
   };
 
   const test = async () => {
-    if (!(await askPermission())) {
+    try {
+      if (!(await askPermission())) {
+        setMessage({
+          text: "Notifications are blocked. Allow them in your phone's Settings.",
+          ok: false,
+        });
+        return;
+      }
+      await sendTestReminder();
+      const waiting = await plannedCount();
       setMessage({
-        text: "Notifications are blocked. Allow them in your phone's Settings.",
-        ok: false,
+        text: `Test sent. It arrives in about 5 seconds. ${waiting} reminders are waiting on this phone.`,
+        ok: true,
       });
-      return;
+    } catch (e) {
+      showError(e);
     }
-    await sendTestReminder();
-    setMessage({ text: "Test sent. It arrives in about 5 seconds.", ok: true });
   };
 
   return (

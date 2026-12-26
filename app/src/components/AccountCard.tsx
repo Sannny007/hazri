@@ -1,14 +1,36 @@
 import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useAuth } from "../context/AuthContext";
+import { pickAvatar } from "../lib/photo";
 import GlassCard from "./GlassCard";
 import PressableScale from "./PressableScale";
 import PrimaryButton from "./PrimaryButton";
+import ProfilePhoto from "./ProfilePhoto";
 import ServerStatus from "./ServerStatus";
 
 export default function AccountCard() {
-  const { user, logout, deleteAccount } = useAuth();
+  const { user, avatar, changeAvatar, removeAvatar, logout, deleteAccount } =
+    useAuth();
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const run = async (action: () => Promise<void>) => {
+    setError(null);
+    setBusy(true);
+    try {
+      await action();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const choosePhoto = () =>
+    run(async () => {
+      const image = await pickAvatar();
+      if (image) await changeAvatar(image);
+    });
 
   const confirmDelete = () =>
     Alert.alert(
@@ -19,15 +41,7 @@ export default function AccountCard() {
         {
           text: "Delete",
           style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteAccount();
-            } catch (e) {
-              setError(
-                e instanceof Error ? e.message : "Could not delete the account",
-              );
-            }
-          },
+          onPress: () => run(deleteAccount),
         },
       ],
     );
@@ -35,20 +49,13 @@ export default function AccountCard() {
   return (
     <GlassCard delay={0}>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <View
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 26,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "#FF5C35",
-          }}
+        <PressableScale
+          onPress={choosePhoto}
+          disabled={busy}
+          accessibilityLabel="Change profile photo"
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "700" }}>
-            {(user?.name ?? "?").charAt(0).toUpperCase()}
-          </Text>
-        </View>
+          <ProfilePhoto size={64} name={user?.name ?? ""} photo={avatar} />
+        </PressableScale>
         <View style={{ marginLeft: 14, flex: 1 }}>
           <Text className="text-lg font-semibold text-ink dark:text-paper">
             {user?.name}
@@ -56,6 +63,32 @@ export default function AccountCard() {
           <Text className="text-sm text-ink/60 dark:text-paper/60">
             {user?.email}
           </Text>
+          <View style={{ flexDirection: "row", gap: 16, marginTop: 6 }}>
+            <PressableScale
+              onPress={choosePhoto}
+              disabled={busy}
+              accessibilityLabel="Change photo"
+            >
+              <Text
+                style={{ color: "#FF5C35", fontWeight: "600", fontSize: 13 }}
+              >
+                {avatar ? "Change photo" : "Add photo"}
+              </Text>
+            </PressableScale>
+            {avatar && (
+              <PressableScale
+                onPress={() => run(removeAvatar)}
+                disabled={busy}
+                accessibilityLabel="Remove photo"
+              >
+                <Text
+                  style={{ color: "#FF453A", fontWeight: "600", fontSize: 13 }}
+                >
+                  Remove
+                </Text>
+              </PressableScale>
+            )}
+          </View>
         </View>
       </View>
 

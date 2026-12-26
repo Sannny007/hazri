@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import AuthLayout from "../components/AuthLayout";
+import PressableScale from "../components/PressableScale";
 import PrimaryButton from "../components/PrimaryButton";
 import TextField from "../components/TextField";
 import { useAuth } from "../context/AuthContext";
 import { RootStackParamList } from "../navigation/types";
-import PressableScale from "../components/PressableScale";
+import { ApiError, wakeServer } from "../api/client"; // LoginScreen mein ApiError pehle se imported hai, bas wakeServer jodo
 
 type Props = NativeStackScreenProps<RootStackParamList, "Register">;
 
@@ -18,11 +19,16 @@ export default function RegisterScreen({ navigation }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    wakeServer();
+  }, []);
+
   const submit = async () => {
     setError(null);
     setLoading(true);
     try {
       await register(name, email, password);
+      navigation.navigate("Verify", { email: email.trim().toLowerCase() });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
@@ -31,17 +37,20 @@ export default function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <AuthLayout title="Create account" subtitle="Takes less than a minute">
+    <AuthLayout
+      title="Create account"
+      subtitle="We will email you a code to confirm it is you"
+    >
       <TextField
         label="Name"
-        placeholder="Enter your name"
+        placeholder="Riya Kapoor"
         value={name}
         onChangeText={setName}
         autoCapitalize="words"
       />
       <TextField
         label="Email"
-        placeholder="you@123gmail.com"
+        placeholder="riya.kapoor@gmail.com"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -57,7 +66,7 @@ export default function RegisterScreen({ navigation }: Props) {
       />
       {error && <Text className="mb-4 text-red-500">{error}</Text>}
       <PrimaryButton
-        title="Create account"
+        title="Send me a code"
         onPress={submit}
         loading={loading}
       />
